@@ -40,7 +40,7 @@ const BUDGETS = [
   { name: '150 到 300 萬', min: 150, max: 300 }, { name: '300 萬以上', min: 300, max: Infinity },
   { name: '還沒想過' }
 ];
-const TIMES = ['三個月內', '半年內', '一年內', '還不急'];
+const TIMES = [{ name: '三個月內' }, { name: '半年內' }, { name: '一年內' }, { name: '還不急' }];
 
 const $ = id => document.getElementById(id);
 const fresh = () => ({ step: 0, kind: null, size: null, level: null, issues: [], none: false, budget: null, time: null });
@@ -60,7 +60,7 @@ if (/^[0-3]$/.test(params.get('kind') || '')) {
 
 const radios = (key, list, two) => ({
   two,
-  html: list.map((o, i) => `<label class="opt"><input type="radio" name="a" value="${i}" ${s[key] === i ? 'checked' : ''}><span><b>${o.name || o}</b>${o.sub ? `<small>${o.sub}</small>` : ''}</span></label>`).join(''),
+  html: list.map((o, i) => `<label class="opt"><input type="radio" name="a" value="${i}" ${s[key] === i ? 'checked' : ''}><span><b>${o.name}</b>${o.sub ? `<small>${o.sub}</small>` : ''}</span></label>`).join(''),
   read() {
     const c = document.querySelector('[name=a]:checked');
     if (!c) return '請先選一個答案。';
@@ -152,7 +152,7 @@ function result() {
   const total = work.map((w, i) => Math.round(w + design + watch[i]));
   const span = (a, b) => { a = Math.round(a); b = Math.round(b); return a === b ? `約 ${a} 萬` : `${a}～${b} 萬`; };
 
-  $('summary').textContent = `${kind.name}，${s.size} 坪，${level.name}，${TIMES[s.time]}`;
+  $('summary').textContent = `${kind.name}，${s.size} 坪，${level.name}，${TIMES[s.time].name}`;
   $('verdict').textContent = ['這次可以自己處理', '建議先問過專業的人', '建議請專業到現場看'][grade];
   $('reason').textContent = [
     '你的範圍單純，也沒有看不見的風險。找到可靠的師傅就能開始，不一定需要設計公司。',
