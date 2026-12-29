@@ -13,7 +13,10 @@ h1:focus{outline:none}
 .top{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 32px}
 .brand{font-size:21px;font-weight:700}
 .top a{text-decoration:none;min-height:44px;display:flex;align-items:center}
-.top nav{display:flex;flex-wrap:wrap;column-gap:26px;font-size:16px}
+.top .brand{gap:10px}
+.top .brand:hover{color:#8f5a34}
+.home{font-size:17px;min-height:44px;display:inline-flex;align-items:center}
+.top nav{display:flex;flex-wrap:wrap;column-gap:clamp(15px,2.4vw,26px);font-size:16px}
 .top [aria-current]{color:#8f5a34;font-weight:700;text-decoration:underline;text-decoration-thickness:2px}
 
 .assess{position:relative;overflow:hidden;min-height:max(560px,calc(100vh - 115px));background:linear-gradient(180deg,#fbf7f0 0%,#f8f0e4 60%,#ecdcc4 100%)}
