@@ -65,6 +65,19 @@ dd{margin:0;text-align:right;white-space:nowrap}
 .foot p{max-width:40em;margin-top:6px}
 .foot .brand{font-size:21px;color:#3a2c22}
 
+.wideblock{margin-top:clamp(40px,5vw,60px);border-top:7px solid #3a2c22;padding-top:18px}
+.planSay{margin-top:6px;max-width:34em;font-size:20px}
+.two-lists{margin-top:20px;gap:24px clamp(32px,6vw,80px)}
+.two-lists>div{border:0}
+.two-lists ul{margin:8px 0 0;padding-left:1.3em;display:grid;gap:6px}
+.opening{margin:18px 0 0!important;max-width:420px}
+#plan{list-style:none;margin:22px 0 12px;padding:0}
+#plan li{display:grid;grid-template-columns:10.5em 17em 1fr;gap:4px 20px;align-items:center;padding:11px 0;border-bottom:1px solid #cdb396}
+#plan i{display:block;height:14px;background:#efe0ca}
+#plan u{display:block;height:100%;background:#8f5a34}
+#plan .open{color:#8f5a34;font-weight:700}
+.facts{margin:8px 0 10px}
+
 /* 其他頁面 */
 .btn{display:inline-flex;align-items:center;text-decoration:none}
 a.link{display:inline-flex;align-items:center}
@@ -123,6 +136,7 @@ details p{padding:0 44px 20px 0;max-width:40em}
 
 @media (max-width:760px){
   .qa{grid-template-columns:1fr}
+  #plan li{grid-template-columns:1fr}
   .scene{inset:auto 0 0 0;height:300px;opacity:.75;-webkit-mask-image:linear-gradient(180deg,transparent,#000 60%,transparent);mask-image:linear-gradient(180deg,transparent,#000 60%,transparent)}
   .showing-result .scene{display:none}
   form.sheet{padding-bottom:290px}

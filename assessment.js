@@ -42,6 +42,17 @@ const BUDGETS = [
 ];
 const TIMES = [{ name: '三個月內' }, { name: '半年內' }, { name: '一年內' }, { name: '還不急' }];
 
+// 影響費用高低的原因：[變高, 變低]，順序同 KINDS
+const MOVES = [
+  [['櫃子做滿整面牆、尺寸特殊', '改動廚房或浴室的位置', '地板和牆面選用較貴的材料'], ['保留建商附的廚具和衛浴', '用尺寸固定的系統櫃', '天花板只做需要藏管線的地方']],
+  [['水管和電線全部換新', '漏水範圍大，需要敲開才能修', '地面不平，要重新整平'], ['隔間不動，管線位置照舊', '還堪用的門窗和家具留下來', '分兩次做，先修再裝']],
+  [['大面積使用石材', '家具全部訂製', '燈光、空調和窗簾做整合控制'], ['貴的材料只用在一面主牆', '固定的櫃子訂製，其他買現成', '不常用的房間先簡單處理']],
+  [['需要排煙、排水或增加用電', '為了趕開幕，晚上和假日加班施工', '造型和招牌全部訂製'], ['找原本就是同類型店面的地點', '留下前一位租客還能用的設備', '先做客人看得到的地方']]
+];
+// 示範時程（週）：設計、備料、施工、驗收與試營運
+const PLAN = [['設計、確認圖面', '訂材料、排師傅', '現場施工', '驗收、進貨、試營運'], [[2, 1, 2, 2], [4, 3, 6, 2], [6, 4, 10, 2]]];
+const WEEKS = [12, 26, 52, null];
+
 const $ = id => document.getElementById(id);
 const fresh = () => ({ step: 0, kind: null, size: null, level: null, issues: [], none: false, budget: null, time: null });
 let s = fresh();
@@ -139,7 +150,7 @@ $('quiz').onsubmit = e => {
 };
 $('back').onclick = () => { s.step--; show(true); };
 $('edit').onclick = () => { s.step = 0; show(true); };
-$('restart').onclick = () => { s = fresh(); try { sessionStorage.removeItem('fictional-interior-result'); } catch (e) {} show(true); };
+$('restart').onclick = () => { s = fresh(); $('opening').value = ''; try { sessionStorage.removeItem('fictional-interior-result'); } catch (e) {} show(true); };
 
 let text = '';
 function result() {
@@ -172,11 +183,20 @@ function result() {
   $('compare').textContent = compare + (risk === 2 && s.level < 2 ? '另外，這裡還沒算進檢查和修復的費用。' : '');
 
   const notes = picked.map(p => [p.title, p.tip]);
-  if (s.time === 0 && s.level > 0) notes.push(['三個月可能太趕', '設計、備料和施工都要時間。先決定哪些一定要做，其他的可以晚點再補。']);
+  if (s.time === 0 && s.level > 0 && s.kind !== 3) notes.push(['三個月可能太趕', '設計、備料和施工都要時間。先決定哪些一定要做，其他的可以晚點再補。']);
   if (s.level === 2 && !picked.length) notes.push(['看不見的先做', '水電、防水要排在地板和油漆前面，順序對了才不用重來。']);
   if (notes.length < 2) notes.push(['每筆錢都寫下來', '請師傅把項目、材料和數量寫進估價單，之後要加做，也先寫清楚再動工。']);
   if (notes.length < 2) notes.push(['先住幾天再決定', '早上和晚上的光線不一樣，住過才知道哪裡真的需要改。']);
   $('notes').innerHTML = notes.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join('');
+
+  const hard = picked.filter(p => p.risk === 2).map(p => p.name);
+  $('lean').textContent = hard.length ? `你選了「${hard.join('」「')}」，費用比較可能靠近高的那一邊。`
+    : picked.length ? '你沒有選到一定要修的問題，高低主要看材料和訂製的多少。'
+    : '你沒有特別的狀況，費用比較可能落在中間或偏低，主要看選什麼材料。';
+  const list = a => a.map(t => `<li>${t}</li>`).join('');
+  $('up').innerHTML = list(MOVES[s.kind][0]); $('down').innerHTML = list(MOVES[s.kind][1]);
+  $('planBox').hidden = s.kind !== 3;
+  if (s.kind === 3) plan();
 
   $('afterTitle').textContent = grade ? '諮詢前可以先準備' : '你可以這樣開始';
   const steps = grade
@@ -188,6 +208,32 @@ function result() {
   try { sessionStorage.setItem('fictional-interior-result', JSON.stringify({ kind: s.kind, summary: $('summary').textContent, verdict: $('verdict').textContent, money: $('money').textContent })); } catch (e) {}
   text = [`【虛構室內設計 自我評估】`, $('summary').textContent, $('verdict').textContent, `大概預算：${$('money').textContent}（示範金額，非實際報價）`, ...notes.map(([t, d]) => `・${t}：${d}`)].join('\n');
 }
+// 開店專用：從開幕日往回排
+function plan() {
+  const weeks = PLAN[1][s.level], total = weeks.reduce((a, b) => a + b, 0), have = WEEKS[s.time];
+  let say = `照這個範圍，最晚要在開幕前 ${total} 週開始。`;
+  if (have !== null) say += have < total ? `你希望${TIMES[s.time].name}完成，大約只有 ${have} 週，還差 ${total - have} 週。可以縮小範圍，或把開幕日往後移。`
+    : `你希望${TIMES[s.time].name}完成，大約有 ${have} 週，時間夠，早點開始會更從容。`;
+  const v = $('opening').value.split('-').map(Number);
+  let open = v.length === 3 && v[0] > 2000 ? new Date(v[0], v[1] - 1, v[2]) : null;
+  const back = n => new Date(open.getFullYear(), open.getMonth(), open.getDate() - n * 7);
+  const day = d => `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  if (open) {
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), start = back(total);
+    say = open <= today ? '這個日期已經過了，請重新填一個開幕日。'
+      : start < today ? `照這個範圍要從 ${day(start)} 開始，已經來不及了。可以縮小範圍，或把開幕日往後移。`
+      : `最晚要從 ${day(start)} 開始設計，才趕得上開幕。`;
+  }
+  $('planSay').textContent = say;
+  if (open && open <= new Date()) open = null;
+  let left = total, past = 0;
+  $('plan').innerHTML = weeks.map((w, i) => {
+    const label = open ? `${day(back(left))}開始` : `開幕前 ${left} 週開始`;
+    const row = `<li><b>${PLAN[0][i]}</b><span>${label}，約 ${w} 週</span><i aria-hidden="true"><u style="margin-left:${past / total * 100}%;width:${w / total * 100}%"></u></i></li>`;
+    left -= w; past += w; return row;
+  }).join('') + `<li class="open"><b>開幕</b><span>${open ? day(open) : '你決定的日子'}</span></li>`;
+}
+$('opening').onchange = plan;
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text); $('copied').textContent = '已複製，可以貼到備忘錄或傳給家人。'; }
   catch (e) { $('copied').textContent = '這個瀏覽器無法自動複製，請改用截圖保存。'; }

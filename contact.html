@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="header.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="header.css?v=7">
 </head>
 <body>
 <p class="strip">虛構店家，自主作品</p>
@@ -43,6 +43,7 @@
         </div></fieldset>
       <div class="field"><label for="reach" id="reachLabel">電話號碼</label><input id="reach" name="reach" autocomplete="off" maxlength="60"><p class="bad" id="reach-e"></p></div>
       <div class="field"><label for="kind">空間種類</label><select id="kind"><option value="">請選擇</option><option value="0">第一次買房</option><option value="1">老屋想翻新</option><option value="2">大坪數住宅</option><option value="3">開店或辦公室</option></select><p class="bad" id="kind-e"></p></div>
+      <div class="field"><label for="place">房子在哪個縣市</label><select id="place"><option value="">請選擇</option><option>台北市</option><option>新北市</option><option>桃園市</option><option>其他縣市</option></select><p class="bad" id="place-e"></p><p class="hint" id="far" hidden>目前到現場的範圍是台北、新北和桃園。其他縣市可以先線上諮詢。</p></div>
       <div class="field"><label for="when">方便聯絡的時間</label><select id="when"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></div>
       <div class="field"><label for="say">想先告訴我們的事 <small>可以不填</small></label><textarea id="say" rows="4" maxlength="500" placeholder="例如：最擔心的地方、一定要保留的東西"></textarea></div>
       <button class="btn" type="submit">送出預約（示範）</button>
@@ -59,9 +60,14 @@
         <p><a href="assessment.html">先做自我評估</a></p>
       </section>
       <section>
+        <h2>我們在哪裡、多久回覆</h2>
+        <dl class="facts"><div><dt>到現場</dt><dd>台北市、新北市、桃園市</dd></div><div><dt>其他縣市</dt><dd>可以先線上諮詢</dd></div><div><dt>回覆時間</dt><dd>兩個工作天內</dd></div><div><dt>聯絡時段</dt><dd>依你選的方便時間</dd></div></dl>
+        <p class="hint">以上為示範設定，這家公司不是真的。</p>
+      </section>
+      <section>
         <h2>送出後會怎樣</h2>
         <ol>
-          <li><b>我們先聯絡你</b>了解狀況，也會說明適不適合合作。</li>
+          <li><b>兩個工作天內聯絡你</b>了解狀況，也會說明適不適合合作。</li>
           <li><b>約時間到現場</b>丈量費 3,000 元，去之前會先跟你確認。</li>
           <li><b>說明做法和費用</b>你看懂了，再決定要不要簽設計約。</li>
         </ol>
@@ -83,6 +89,6 @@
   <p>虛構店家，自主作品。這個網站是網頁設計練習，不提供實際服務，圖片、金額和內容皆為示意。</p>
   <p>圖片來源：Unsplash（Clay Banks、pipcke、Ariel Domenden、Spacejoy、D5 Render）</p>
 </footer>
-<script src="contact.js?v=6"></script>
+<script src="contact.js?v=7"></script>
 </body>
 </html>

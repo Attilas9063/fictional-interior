@@ -8,6 +8,7 @@ if (mine && mine.verdict) {
   $('mSummary').textContent = mine.summary; $('mVerdict').textContent = mine.verdict; $('mMoney').textContent = `示範預算：${mine.money}`;
   $('kind').value = String(mine.kind);
 } else mine = null;
+$('place').onchange = () => { $('far').hidden = $('place').value !== '其他縣市'; };
 const way = () => document.querySelector('[name=way]:checked').value;
 document.querySelectorAll('[name=way]').forEach(r => { r.onchange = () => {
   $('reachLabel').textContent = WAYS[way()][0]; $('reach').type = WAYS[way()][1]; $('reach').value = ''; mark('reach', '');
@@ -24,7 +25,8 @@ function check() {
   else if (w === 'phone' && !/^[+\d][\d\s()#-]{6,}$/.test(v)) bad.reach = '電話號碼看起來不完整，請再確認一次。';
   else if (w === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) bad.reach = 'Email 格式不對，例如 name@example.com。';
   if ($('kind').value === '') bad.kind = '請選一種最接近的空間。';
-  ['name', 'reach', 'kind'].forEach(id => mark(id, bad[id] || ''));
+  if (!$('place').value) bad.place = '請選一個縣市。';
+  ['name', 'reach', 'kind', 'place'].forEach(id => mark(id, bad[id] || ''));
   return Object.keys(bad);
 }
 $('form').onsubmit = e => {
@@ -32,7 +34,7 @@ $('form').onsubmit = e => {
   const bad = check();
   $('formError').textContent = bad.length ? `還有 ${bad.length} 個地方要補。` : '';
   if (bad.length) { $(bad[0]).focus(); return; }
-  const rows = [['稱呼', $('name').value.trim()], [WAYS[way()][0], $('reach').value.trim()], ['空間種類', $('kind').selectedOptions[0].text], ['方便聯絡', $('when').value]];
+  const rows = [['稱呼', $('name').value.trim()], [WAYS[way()][0], $('reach').value.trim()], ['空間種類', $('kind').selectedOptions[0].text], ['縣市', $('place').value], ['方便聯絡', $('when').value]];
   if ($('say').value.trim()) rows.push(['想說的事', $('say').value.trim()]);
   if (mine) rows.push(['評估結果', `${mine.summary}。${mine.verdict}，示範預算${mine.money}`]);
   $('sent').replaceChildren(...rows.map(([a, b]) => {
@@ -44,7 +46,7 @@ $('form').onsubmit = e => {
   scrollTo(0, 0); $('doneTitle').focus({ preventScroll: true });
 };
 $('again').onclick = () => {
-  $('form').reset(); $('reachLabel').textContent = WAYS.phone[0]; $('reach').type = 'tel';
+  $('form').reset(); $('far').hidden = true; $('reachLabel').textContent = WAYS.phone[0]; $('reach').type = 'tel';
   if (mine) $('kind').value = String(mine.kind);
   $('sent').replaceChildren(); $('done').hidden = true; $('intro').hidden = $('booking').hidden = false; scrollTo(0, 0); $('name').focus({ preventScroll: true });
 };

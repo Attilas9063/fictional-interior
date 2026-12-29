@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="header.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="header.css?v=7">
 </head>
 <body>
 <p class="strip">虛構店家，自主作品</p>
@@ -71,6 +71,23 @@
       </section>
     </div>
 
+    <section class="wideblock" id="planBox" hidden>
+      <h2>從開幕日往回排</h2>
+      <p id="planSay" class="planSay"></p>
+      <div class="field opening"><label for="opening">已經有開幕日？填進來，換成日期給你看</label><input id="opening" type="date"></div>
+      <ol id="plan"></ol>
+      <p class="hint">以上為示範時程，實際要看現場和材料。需要申請許可的話，時間要另外加。</p>
+    </section>
+
+    <section class="wideblock">
+      <h2>為什麼預算差這麼多</h2>
+      <p id="lean" class="planSay"></p>
+      <div class="cols two-lists">
+        <div><h3>會讓費用變高</h3><ul id="up"></ul></div>
+        <div><h3>會讓費用變低</h3><ul id="down"></ul></div>
+      </div>
+    </section>
+
     <section class="after">
       <h2 id="afterTitle"></h2>
       <ol id="steps"></ol>
@@ -93,6 +110,6 @@
   <p>虛構店家，自主作品。這個網站是網頁設計練習，不提供實際服務，圖片、金額和評估結果皆為示意。</p>
   <p>圖片來源：Unsplash（Clay Banks、pipcke、Ariel Domenden、Spacejoy、D5 Render）</p>
 </footer>
-<script src="assessment.js?v=6"></script>
+<script src="assessment.js?v=7"></script>
 </body>
 </html>
