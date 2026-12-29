@@ -49,6 +49,13 @@ const MOVES = [
   [['大面積使用石材', '家具全部訂製', '燈光、空調和窗簾做整合控制'], ['貴的材料只用在一面主牆', '固定的櫃子訂製，其他買現成', '不常用的房間先簡單處理']],
   [['需要排煙、排水或增加用電', '為了趕開幕，晚上和假日加班施工', '造型和招牌全部訂製'], ['找原本就是同類型店面的地點', '留下前一位租客還能用的設備', '先做客人看得到的地方']]
 ];
+// 完成後的畫面：[案例代號, 案例條件, 圖片說明, 生活描述]，順序同 KINDS
+const LIKE = [
+  ['first-home', '20 坪，局部改造', '明亮的小客廳，有木頭斗櫃、大盆栽和米白單椅', '下班回到家，東西都有地方放。光從窗邊照進來，坐下就不想起身。'],
+  ['old-house', '30 坪，全部重做', '陽光照進餐廳，窗邊有舊木長桌和老木門', '早上不用開燈，陽光就照到餐桌。舊桌子和老木門都留著，牆角不再潮濕。'],
+  ['large-home', '60 坪，局部改造', '寬敞的客廳，深色石材電視牆和米色長沙發', '一家人各做各的事，還是看得到彼此。每個角落不太一樣，卻像同一個家。'],
+  ['shop', '25 坪，全部重做', '小店的窗邊座位，深色小圓桌和編織椅面的木椅', '路過的人看見窗邊的位子，走進來坐下，就想多待一會兒。']
+];
 // 示範時程（週）：設計、備料、施工、驗收與試營運
 const PLAN = [['設計、確認圖面', '訂材料、排師傅', '現場施工', '驗收、進貨、試營運'], [[2, 1, 2, 2], [4, 3, 6, 2], [6, 4, 10, 2]]];
 const WEEKS = [12, 26, 52, null];
@@ -116,7 +123,7 @@ function wall(n) {
   }).join('');
 }
 function scene() {
-  const imgs = [...document.querySelectorAll('.scene img')], k = s.kind === null ? 4 : s.kind;
+  const imgs = [...document.querySelectorAll('.scene img')], k = s.kind === null || s.step >= STEPS.length ? 4 : s.kind;
   imgs.forEach((img, i) => img.classList.toggle('on', i === k));
 }
 function show(focus) {
@@ -181,6 +188,12 @@ function result() {
     : b.min > total[1] ? '你的預算有餘裕，不用全部花完，先留一部分。'
     : '你的預算和估計範圍有重疊，記得留一成當預備金。';
   $('compare').textContent = compare + (risk === 2 && s.level < 2 ? '另外，這裡還沒算進檢查和修復的費用。' : '');
+
+  const [id, size, alt, life] = LIKE[s.kind];
+  $('likeImg').src = `images/${id}.jpg`; $('likeImg').alt = alt;
+  $('likeText').textContent = life;
+  $('likeCase').textContent = `同類型的示意案例：${kind.name}，${size}`;
+  $('likeLink').href = `cases.html#${id}`;
 
   const notes = picked.map(p => [p.title, p.tip]);
   if (s.time === 0 && s.level > 0 && s.kind !== 3) notes.push(['三個月可能太趕', '設計、備料和施工都要時間。先決定哪些一定要做，其他的可以晚點再補。']);

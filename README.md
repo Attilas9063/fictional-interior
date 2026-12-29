@@ -12,10 +12,10 @@
 
 - 主頁：介紹公司，帶客人先做自我評估
 - 案例：四種空間的示意案例，說明做法和取捨
-- 自我評估：六題，不用留聯絡方式，看完就知道該注意什麼
+- 自我評估：六題，不用留聯絡方式，看完就知道該注意什麼，也會看到同類型的示意案例
 - 預約諮詢：示範表單，會帶入評估結果，資料不會送出
 - 常見問題：可以搜尋，依費用、流程、時間、屋況、完工後分類
 
 ## 圖片來源
 
-Unsplash：Clay Banks、pipcke、Ariel Domenden、Spacejoy、D5 Render。皆為情境示意，非實際完工案例。
+Unsplash：Clay Banks、Mustafa Sheikhmouss、Ariel Domenden、Spacejoy、D5 Render。皆為情境示意，非實際完工案例。
