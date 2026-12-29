@@ -139,7 +139,7 @@ $('quiz').onsubmit = e => {
 };
 $('back').onclick = () => { s.step--; show(true); };
 $('edit').onclick = () => { s.step = 0; show(true); };
-$('restart').onclick = () => { s = fresh(); show(true); };
+$('restart').onclick = () => { s = fresh(); try { sessionStorage.removeItem('fictional-interior-result'); } catch (e) {} show(true); };
 
 let text = '';
 function result() {
@@ -184,6 +184,8 @@ function result() {
     : ['列出要買和要做的項目。', '找兩到三位師傅估價，比較寫得清不清楚。', '從一個房間開始，滿意再做下一間。'];
   $('steps').innerHTML = steps.map(t => `<li>${t}</li>`).join('');
   $('copied').textContent = '';
+  $('book').hidden = grade === 0; $('learn').hidden = grade > 0;
+  try { sessionStorage.setItem('fictional-interior-result', JSON.stringify({ kind: s.kind, summary: $('summary').textContent, verdict: $('verdict').textContent, money: $('money').textContent })); } catch (e) {}
   text = [`【虛構室內設計 自我評估】`, $('summary').textContent, $('verdict').textContent, `大概預算：${$('money').textContent}（示範金額，非實際報價）`, ...notes.map(([t, d]) => `・${t}：${d}`)].join('\n');
 }
 $('copy').onclick = async () => {

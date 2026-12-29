@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預約諮詢｜虛構室內設計（虛構店家，自主作品）</title>
+<meta name="description" content="虛構店家，自主作品。示範用的預約表單，資料不會送出。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<p class="strip">虛構店家，自主作品</p>
+<header class="top">
+  <a class="brand" href="index.html">虛構室內設計</a>
+  <nav aria-label="主選單">
+    <a href="cases.html">案例</a>
+    <a href="assessment.html">自我評估</a>
+    <a href="contact.html" aria-current="page">預約諮詢</a>
+    <a href="faq.html">常見問題</a>
+  </nav>
+</header>
+
+<main class="plain contact">
+  <section class="intro" id="intro">
+    <h1>預約諮詢</h1>
+    <p class="lead">留下聯絡方式和想聊的事。先談過，再決定要不要請我們到現場。</p>
+    <p class="demo"><b>這是示範表單。</b>按下送出後，資料不會傳給任何人，也不會被保存。請不要填真實的個人資料。</p>
+  </section>
+  <div class="split" id="booking">
+    <form id="form" novalidate>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="field"><label for="name">怎麼稱呼你</label><input id="name" name="name" autocomplete="off" maxlength="30"><p class="bad" id="name-e"></p></div>
+      <fieldset class="field"><legend>想用什麼方式聯絡</legend>
+        <div class="row">
+          <label class="opt"><input type="radio" name="way" value="phone" checked><span>電話</span></label>
+          <label class="opt"><input type="radio" name="way" value="email"><span>Email</span></label>
+          <label class="opt"><input type="radio" name="way" value="line"><span>LINE</span></label>
+        </div></fieldset>
+      <div class="field"><label for="reach" id="reachLabel">電話號碼</label><input id="reach" name="reach" autocomplete="off" maxlength="60"><p class="bad" id="reach-e"></p></div>
+      <div class="field"><label for="kind">空間種類</label><select id="kind"><option value="">請選擇</option><option value="0">第一次買房</option><option value="1">老屋想翻新</option><option value="2">大坪數住宅</option><option value="3">開店或辦公室</option></select><p class="bad" id="kind-e"></p></div>
+      <div class="field"><label for="when">方便聯絡的時間</label><select id="when"><option>都可以</option><option>平日白天</option><option>平日晚上</option><option>週末</option></select></div>
+      <div class="field"><label for="say">想先告訴我們的事 <small>可以不填</small></label><textarea id="say" rows="4" maxlength="500" placeholder="例如：最擔心的地方、一定要保留的東西"></textarea></div>
+      <button class="btn" type="submit">送出預約（示範）</button>
+    </form>
+    <aside>
+      <section id="mine" hidden>
+        <h2>你的評估結果</h2>
+        <p id="mSummary"></p><p id="mVerdict" class="big"></p><p id="mMoney"></p>
+        <p class="hint">會和表單一起帶入，不用再說一次。<a href="assessment.html">回去看結果</a></p>
+      </section>
+      <section id="noResult">
+        <h2>還沒做過評估？</h2>
+        <p>先花一點時間回答六題，諮詢時會更快說到重點。沒做也可以直接預約。</p>
+        <p><a href="assessment.html">先做自我評估</a></p>
+      </section>
+      <section>
+        <h2>送出後會怎樣</h2>
+        <ol>
+          <li><b>我們先聯絡你</b>了解狀況，也會說明適不適合合作。</li>
+          <li><b>約時間到現場</b>丈量費 3,000 元，去之前會先跟你確認。</li>
+          <li><b>說明做法和費用</b>你看懂了，再決定要不要簽設計約。</li>
+        </ol>
+        <p class="hint">以上為示範流程與金額。</p>
+      </section>
+    </aside>
+  </div>
+  <section class="done" id="done" hidden>
+    <h1 id="doneTitle" tabindex="-1"></h1>
+    <p class="lead">這是示範網站，剛才的資料沒有送出，也沒有被保存。真實的網站會在這裡告訴客人，接下來多久會收到聯絡。</p>
+    <h2>客服會看到的內容</h2>
+    <dl id="sent"></dl>
+    <div class="actions"><a class="btn" href="index.html">回到主頁</a><button type="button" class="link" id="again">再填一次</button></div>
+  </section>
+</main>
+<footer class="foot">
+  <p class="brand">虛構室內設計</p>
+  <p>虛構店家，自主作品。這個網站是網頁設計練習，不提供實際服務，圖片、金額和內容皆為示意。</p>
+  <p>圖片來源：Unsplash（Clay Banks、pipcke、Ariel Domenden、Spacejoy、D5 Render）</p>
+</footer>
+<script src="contact.js?v=3"></script>
+</body>
+</html>
