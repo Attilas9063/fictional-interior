@@ -1,0 +1,193 @@
+// 自我評估：所有金額都是示範數字，不是實際報價
+const KINDS = [
+  { name: '第一次買房', sub: '新成屋，想住得剛好', size: 20, rate: [6, 10] },
+  { name: '老屋想翻新', sub: '住很久或剛買的中古屋', size: 30, rate: [10, 18] },
+  { name: '大坪數住宅', sub: '想把質感做出來', size: 60, rate: [10, 20] },
+  { name: '開店或辦公室', sub: '有營業或開幕的時間', size: 25, rate: [7, 15] }
+];
+const LEVELS = [
+  { name: '簡單整理', sub: '油漆、換燈、添購家具', factor: 0.15 },
+  { name: '局部改造', sub: '系統櫃、天花板、換地板', factor: 0.5 },
+  { name: '全部重做', sub: '格局、水電、廚房、浴室一起來', factor: 1 }
+];
+// risk 2：一定要請專業看；risk 1：建議先問
+const ISSUES = [
+  [
+    { name: '東西很多，怕收納不夠', risk: 1, title: '先算東西，再畫櫃子', tip: '把家裡的東西分類、量好尺寸，再決定櫃子要多大。先做櫃子，常常會做得太多或放不下。' },
+    { name: '想拆牆或改隔間', risk: 2, title: '拆牆前先確認能不能拆', tip: '有些牆撐著整棟樓，不能拆。要請專業人員看圖面和現場，也要確認需不需要申請許可。' },
+    { name: '插座、開關的位置不合用', risk: 2, title: '插座要在木工前決定', tip: '先想好家電和床頭的位置，再請合格的水電師傅移位，不要自己動電線。' }
+  ],
+  [
+    { name: '有漏水或壁癌', risk: 2, title: '先找到水從哪裡來', tip: '只把牆面重新粉刷，問題通常會再回來。要先查漏水原因、做好防水，最後才談裝潢。' },
+    { name: '電線很舊，或常常跳電', risk: 2, title: '用電安全排第一', tip: '請合格的水電師傅檢查電線和配電箱。在檢查之前，先不要同時使用多個耗電的電器。' },
+    { name: '水有鏽色，或水壓很小', risk: 2, title: '水管可能需要更換', tip: '趁還沒貼磁磚、封天花板時一起處理，之後再換就要敲掉重做。' },
+    { name: '想拆牆或改隔間', risk: 2, title: '拆牆前先確認能不能拆', tip: '有些牆撐著整棟樓，不能拆。要請專業人員看圖面和現場，也要確認需不需要申請許可。' }
+  ],
+  [
+    { name: '喜歡的風格很多，難以統一', risk: 1, title: '先決定三種主要材質', tip: '整間用同一組材質和顏色串起來，再讓每個房間有一點變化，看起來才不會散。' },
+    { name: '想用石材或訂製家具', risk: 1, title: '材料要看實品', tip: '螢幕上的顏色和現場不同。請要求看大片樣品，並先問清楚訂製需要的時間。' },
+    { name: '想拆牆或改隔間', risk: 2, title: '拆牆前先確認能不能拆', tip: '有些牆撐著整棟樓，不能拆。要請專業人員看圖面和現場，也要確認需不需要申請許可。' }
+  ],
+  [
+    { name: '會煮東西，需要排煙和排水', risk: 2, title: '簽約前先看排煙和排水', tip: '有些店面的位置很難接管線或排煙。最好在簽租約之前，就請專業人員看過現場。' },
+    { name: '這裡以前不是店面', risk: 2, title: '先確認能不能在這裡營業', tip: '不是每個地址都能開店。請先向當地主管機關確認使用規定，再開始花錢裝修。' },
+    { name: '開幕日期已經決定', risk: 1, title: '從開幕日往回排', tip: '留時間給驗收、進貨和試營運，不要把完工日排在開幕前一天。' },
+    { name: '還沒有招牌或品牌風格', risk: 1, title: '先定品牌，再定空間', tip: '招牌、顏色和動線會互相影響，先有方向，空間才不用改兩次。' }
+  ]
+];
+const BUDGETS = [
+  { name: '50 萬以下', min: 0, max: 50 }, { name: '50 到 150 萬', min: 50, max: 150 },
+  { name: '150 到 300 萬', min: 150, max: 300 }, { name: '300 萬以上', min: 300, max: Infinity },
+  { name: '還沒想過' }
+];
+const TIMES = ['三個月內', '半年內', '一年內', '還不急'];
+
+const $ = id => document.getElementById(id);
+const fresh = () => ({ step: 0, kind: null, size: null, level: null, issues: [], none: false, budget: null, time: null });
+let s = fresh();
+const KEY = 'fictional-interior-assessment';
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+try { const old = JSON.parse(sessionStorage.getItem(KEY)); if (old && Number.isInteger(old.step)) s = Object.assign(fresh(), old); } catch (e) {}
+
+// 從主頁帶著第一題的答案過來
+const params = new URLSearchParams(location.search);
+if (/^[0-3]$/.test(params.get('kind') || '')) {
+  const kind = Number(params.get('kind'));
+  s = Object.assign(fresh(), { kind, size: KINDS[kind].size, step: 1 });
+  history.replaceState(null, '', location.pathname);
+  save();
+}
+
+const radios = (key, list, two) => ({
+  two,
+  html: list.map((o, i) => `<label class="opt"><input type="radio" name="a" value="${i}" ${s[key] === i ? 'checked' : ''}><span><b>${o.name || o}</b>${o.sub ? `<small>${o.sub}</small>` : ''}</span></label>`).join(''),
+  read() {
+    const c = document.querySelector('[name=a]:checked');
+    if (!c) return '請先選一個答案。';
+    const v = Number(c.value);
+    if (key === 'kind' && v !== s.kind) Object.assign(s, { size: KINDS[v].size, issues: [], none: false });
+    s[key] = v;
+  }
+});
+const STEPS = [
+  { q: '你的空間是哪一種？', hint: '選最接近的就好。', make: () => radios('kind', KINDS, true) },
+  { q: '大概有幾坪？', hint: '填室內實際使用的大小，不用很準。1 坪約 3.3 平方公尺。', make: () => ({
+    html: `<div class="size"><input id="size" type="number" inputmode="numeric" min="1" max="200" value="${s.size}" aria-label="坪數"> 坪</div><input id="slide" type="range" min="1" max="200" value="${s.size}" aria-label="拖曳調整坪數">`,
+    ready() { $('size').oninput = () => { $('slide').value = $('size').value; }; $('slide').oninput = () => { $('size').value = $('slide').value; }; },
+    read() { const n = Math.round(Number($('size').value)); if (!(n >= 1 && n <= 200)) return '請填 1 到 200 之間的數字。'; s.size = n; }
+  }) },
+  { q: '你想改到什麼程度？', hint: '還不確定的話，選你最想要的樣子。', make: () => radios('level', LEVELS) },
+  { q: '有沒有這些狀況？', hint: '可以選很多個。', make: () => ({
+    html: ISSUES[s.kind].map((o, i) => `<label class="opt"><input type="checkbox" name="b" value="${i}" ${s.issues.includes(i) ? 'checked' : ''}><span><b>${o.name}</b></span></label>`).join('') +
+      `<label class="opt"><input type="checkbox" id="none" ${s.none ? 'checked' : ''}><span><b>都沒有</b></span></label>`,
+    ready() {
+      const boxes = [...document.querySelectorAll('[name=b]')];
+      $('none').onchange = () => { if ($('none').checked) boxes.forEach(b => { b.checked = false; }); };
+      boxes.forEach(b => { b.onchange = () => { if (b.checked) $('none').checked = false; }; });
+    },
+    read() {
+      s.issues = [...document.querySelectorAll('[name=b]:checked')].map(b => Number(b.value));
+      s.none = $('none').checked;
+      if (!s.issues.length && !s.none) return '請至少選一個，沒有的話就選「都沒有」。';
+    }
+  }) },
+  { q: '你心裡的預算大概多少？', hint: '用來比對你想做的範圍，沒想過也沒關係。', make: () => radios('budget', BUDGETS, true) },
+  { q: '希望什麼時候完成？', hint: '包含設計和施工的時間。', make: () => radios('time', TIMES, true) }
+];
+
+let current;
+function wall(n) {
+  $('wall').innerHTML = STEPS.map((_, i) => {
+    const done = i < n, now = i === n, c = now ? '#8f5a34' : '#3a2c22';
+    return `<svg width="42" height="42" viewBox="0 0 42 42">${done || now
+      ? `<path d="M3 3A38 38 0 0 1 41 41H3Z" fill="${now ? '#e6c096' : 'none'}" fill-opacity=".6" stroke="${c}" stroke-width="1.3"/><path d="M3 2V42" stroke="${c}" stroke-width="5"/>`
+      : '<path d="M0 39.5H42" stroke="#b99b7c" stroke-width="5"/>'}</svg><i></i>`;
+  }).join('');
+}
+function scene() {
+  const imgs = [...document.querySelectorAll('.scene img')], k = s.kind === null ? 4 : s.kind;
+  imgs.forEach((img, i) => img.classList.toggle('on', i === k));
+}
+function show(focus) {
+  save(); scene();
+  const end = s.step >= STEPS.length;
+  $('quiz').hidden = end; $('result').hidden = !end;
+  document.querySelector('.assess').classList.toggle('showing-result', end);
+  if (end) result();
+  else {
+    const st = STEPS[s.step];
+    current = st.make();
+    $('count').textContent = `第 ${s.step + 1} 題，共 ${STEPS.length} 題`;
+    $('question').textContent = st.q; $('hint').textContent = st.hint;
+    $('answers').className = current.two ? 'two' : ''; $('answers').innerHTML = current.html;
+    $('error').textContent = '';
+    $('next').textContent = s.step === STEPS.length - 1 ? '看結果' : '下一題';
+    $('back').hidden = s.step === 0;
+    wall(s.step);
+    if (current.ready) current.ready();
+    if (s.step === 0) document.querySelectorAll('[name=a]').forEach(r => { r.onchange = () => {
+      document.querySelectorAll('.scene img').forEach((img, i) => img.classList.toggle('on', i === Number(r.value)));
+    }; });
+  }
+  if (focus) { scrollTo(0, 0); $(end ? 'verdict' : 'question').focus({ preventScroll: true }); }
+}
+$('quiz').onsubmit = e => {
+  e.preventDefault();
+  const problem = current.read();
+  if (problem) { $('error').textContent = problem; return; }
+  s.step++; show(true);
+};
+$('back').onclick = () => { s.step--; show(true); };
+$('edit').onclick = () => { s.step = 0; show(true); };
+$('restart').onclick = () => { s = fresh(); show(true); };
+
+let text = '';
+function result() {
+  const kind = KINDS[s.kind], level = LEVELS[s.level], picked = s.issues.map(i => ISSUES[s.kind][i]);
+  const risk = Math.max(0, ...picked.map(p => p.risk));
+  const grade = risk === 2 || s.level === 2 ? 2 : risk === 1 || s.level === 1 ? 1 : 0;
+  const work = kind.rate.map(r => r * level.factor * s.size);
+  const pro = grade > 0, design = pro ? s.size * 0.7 : 0;
+  const watch = work.map(w => pro ? w * 0.08 : 0);
+  const total = work.map((w, i) => Math.round(w + design + watch[i]));
+  const span = (a, b) => { a = Math.round(a); b = Math.round(b); return a === b ? `約 ${a} 萬` : `${a}～${b} 萬`; };
+
+  $('summary').textContent = `${kind.name}，${s.size} 坪，${level.name}，${TIMES[s.time]}`;
+  $('verdict').textContent = ['這次可以自己處理', '建議先問過專業的人', '建議請專業到現場看'][grade];
+  $('reason').textContent = [
+    '你的範圍單純，也沒有看不見的風險。找到可靠的師傅就能開始，不一定需要設計公司。',
+    '你的狀況不算複雜，但有些決定做了就不好改。先花一點時間討論，可以少走冤枉路。',
+    risk === 2 ? '你選到的狀況牽涉到安全、管線或法規，只看照片無法判斷，要到現場檢查才準。' : '全部重做會同時動到很多工程，順序錯了就要重來，需要有人整體規劃。'
+  ][grade];
+
+  $('money').textContent = `約 ${total[0]}～${total[1]} 萬`;
+  const parts = [['工程費', span(...work)]];
+  if (pro) parts.push(['設計費（每坪 7,000 元）', span(design, design)], ['監工費（工程費的 8%）', span(...watch)]);
+  $('parts').innerHTML = parts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const b = BUDGETS[s.budget];
+  const compare = b.max === undefined ? '先用這個範圍當起點，再決定你願意花多少。'
+    : b.max < total[0] ? '你的預算比估計低。可以先縮小範圍，或分兩次做。'
+    : b.min > total[1] ? '你的預算有餘裕，不用全部花完，先留一部分。'
+    : '你的預算和估計範圍有重疊，記得留一成當預備金。';
+  $('compare').textContent = compare + (risk === 2 && s.level < 2 ? '另外，這裡還沒算進檢查和修復的費用。' : '');
+
+  const notes = picked.map(p => [p.title, p.tip]);
+  if (s.time === 0 && s.level > 0) notes.push(['三個月可能太趕', '設計、備料和施工都要時間。先決定哪些一定要做，其他的可以晚點再補。']);
+  if (s.level === 2 && !picked.length) notes.push(['看不見的先做', '水電、防水要排在地板和油漆前面，順序對了才不用重來。']);
+  if (notes.length < 2) notes.push(['每筆錢都寫下來', '請師傅把項目、材料和數量寫進估價單，之後要加做，也先寫清楚再動工。']);
+  if (notes.length < 2) notes.push(['先住幾天再決定', '早上和晚上的光線不一樣，住過才知道哪裡真的需要改。']);
+  $('notes').innerHTML = notes.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join('');
+
+  $('afterTitle').textContent = grade ? '諮詢前可以先準備' : '你可以這樣開始';
+  const steps = grade
+    ? ['拍下每個空間，還有你擔心的地方。', '找出平面圖，沒有的話手畫一張也可以。', '寫下三件一定要做到的事。']
+    : ['列出要買和要做的項目。', '找兩到三位師傅估價，比較寫得清不清楚。', '從一個房間開始，滿意再做下一間。'];
+  $('steps').innerHTML = steps.map(t => `<li>${t}</li>`).join('');
+  $('copied').textContent = '';
+  text = [`【虛構室內設計 自我評估】`, $('summary').textContent, $('verdict').textContent, `大概預算：${$('money').textContent}（示範金額，非實際報價）`, ...notes.map(([t, d]) => `・${t}：${d}`)].join('\n');
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = '已複製，可以貼到備忘錄或傳給家人。'; }
+  catch (e) { $('copied').textContent = '這個瀏覽器無法自動複製，請改用截圖保存。'; }
+};
+show(false);
